@@ -1,0 +1,360 @@
+#include <iostream>
+#include <string>
+#include <vector>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+// =============================
+// STRUCTS
+// =============================
+struct Item {
+    string name;
+    int healthBoost;
+    int attackBoost;
+};
+
+struct Enemy {
+    string name;
+    int health;
+    int attack;
+};
+
+struct Player {
+    string name = "Hadi Arepa-Daher";
+    int health = 40;
+    int attack = 7;
+    vector<Item> inventory;
+};
+
+// =============================
+// GLOBALS
+// =============================
+string storyPath = "none";
+
+// Items
+Item arepaLabneh = {"Arepa Stuffed with Labneh", 8, 0};
+Item papelonRose = {"Papelón & Rosewater Potion", 5, 2};
+Item beirutCoffee = {"Beirut Coffee Thermos", 0, 4};
+
+// Enemies
+Enemy djinnAvila = {"Djinn del Ávila", 20, 6};
+Enemy silbonCedro = {"Silbón del Cedro", 25, 5};
+Enemy ifritCedro = {"Ifrit del Cedro", 45, 10};
+Enemy mohanAvila = {"El Mohán del Ávila", 40, 12};
+
+// =============================
+// UTILITY FUNCTIONS
+// =============================
+void showDivider() {
+    cout << "\n------------------------------------------------------------\n\n";
+}
+
+void showStats(Player &p) {
+    cout << "🧍 Player: " << p.name << "\n";
+    cout << "❤️ Health: " << p.health << "\n";
+    cout << "⚔️  Attack: " << p.attack << "\n";
+
+    cout << "🎒 Inventory:\n";
+    if (p.inventory.empty())
+        cout << "  (empty)\n";
+    else {
+        for (auto &item : p.inventory)
+            cout << "  - " << item.name << "\n";
+    }
+}
+
+void useItem(Player &p) {
+    if (p.inventory.empty()) {
+        cout << "You have no items!\n";
+        return;
+    }
+
+    cout << "Choose an item to use:\n";
+    for (int i = 0; i < p.inventory.size(); i++)
+        cout << i + 1 << ") " << p.inventory[i].name << "\n";
+
+    int choice;
+    cin >> choice;
+
+    if (choice < 1 || choice > p.inventory.size()) {
+        cout << "Invalid option.\n";
+        return;
+    }
+
+    Item it = p.inventory[choice - 1];
+    p.health += it.healthBoost;
+    p.attack += it.attackBoost;
+
+    cout << "You consumed: " << it.name << "!\n";
+    cout << "❤️ +" << it.healthBoost << "   ⚔️ +" << it.attackBoost << "\n";
+
+    p.inventory.erase(p.inventory.begin() + (choice - 1));
+}
+
+// =============================
+// COMBAT SYSTEM
+// =============================
+bool combat(Player &p, Enemy e) {
+    cout << "\n⚔️ COMBAT BEGINS! ⚔️\n";
+    cout << "You face: " << e.name << "\n";
+
+    while (p.health > 0 && e.health > 0) {
+        cout << "\nYour Health: " << p.health;
+        cout << " | Enemy Health: " << e.health << "\n";
+
+        cout << "1) Attack\n2) Use Item\n";
+        int choice;
+        cin >> choice;
+
+        if (choice == 1) {
+            int dmg = p.attack + (rand() % 3);
+            e.health -= dmg;
+            cout << "You strike for " << dmg << " damage!\n";
+        } else if (choice == 2) {
+            useItem(p);
+        }
+
+        if (e.health > 0) {
+            int enemyDmg = e.attack + (rand() % 3);
+            p.health -= enemyDmg;
+            cout << e.name << " hits you for " << enemyDmg << "!\n";
+        }
+    }
+
+    if (p.health <= 0) {
+        cout << "\n💀 You have fallen in battle...\n";
+        return false;
+    }
+
+    cout << "\n🎉 You defeated " << e.name << "!\n";
+    return true;
+}
+
+// =============================
+// STORYLINE
+// =============================
+void chooseStoryPath() {
+    cout << R"(
+Before venturing deeper, the labyrinth calls out to your bloodline.
+Two paths shimmer ahead, each resonating with part of your heritage:
+
+1) 🌲 The Cedar Lineage (Lebanese Ancestral Path)
+2) 🔥 The Caribbean Flame (Venezuelan Spirit Path)
+
+Which ancestral force will guide you?
+)";
+
+    int choice;
+    cin >> choice;
+
+    if (choice == 1) {
+        storyPath = "cedar";
+        cout << "\nYou feel the calm strength of ancient cedars...\n";
+        cout << "⚔️ +1 attack, ❤️ +4 health\n";
+    } else {
+        storyPath = "caribbean";
+        cout << "\nA warm Caribbean wind swirls around you...\n";
+        cout << "⚔️ +2 attack, ❤️ +2 health\n";
+    }
+}
+
+bool riddleRoom(Player &p) {
+    cout << R"(
+   ✦✦✦ RIDDLE CHAMBER ✦✦✦
+
+You enter a quiet hall where sand drifts across a stone floor.
+A massive tablet stands in the center, carved with symbols in both
+Arabic and Spanish.
+)";
+
+    cout << R"(
+------------------------------------------------------------
+Arabic:
+"أنا وُلِدتُ في جبالٍ عالية، لكنني أسافرُ مع الشمس.
+لستُ شجرةً، لكنني أحملُ في داخلي دفءَ وطنين."
+
+Español:
+"Nací en montañas altas, pero viajo con el sol.
+No soy un árbol, pero llevo dentro el calor de dos tierras."
+------------------------------------------------------------
+
+What is the answer?
+
+1) La Arepa del Cedro  
+2) El Sol Nómada  
+3) El Viajero de Dos Tierras (correct)
+4) El Espíritu del Ávila
+)";
+
+    int choice;
+    cin >> choice;
+
+    if (choice == 3) {
+        cout << "\n✔ Correct! The tablet blesses you.\n";
+        cout << "You receive: Cedar Flame Essence.\n";
+        p.health += 10;
+        p.attack += 3;
+        return true;
+    }
+
+    cout << "\n❌ Incorrect.\nA wave of ancient energy strikes you.\n";
+    p.health -= 8;
+
+    if (p.health <= 0) {
+        cout << "\nThe riddle's curse overwhelms you...\n";
+        exit(0);
+    }
+
+    return false;
+}
+
+// =============================
+// FINAL BOSS
+// =============================
+void finalBossFight(Player &p) {
+    cout << "\n🔥 The labyrinth trembles as you step into its heart...\n";
+
+    Enemy finalBoss;
+
+    if (storyPath == "cedar") {
+        cout << R"(
+🔥 IFrit del Cedro
+A flaming spirit born inside an ancient Lebanese cedar trunk.
+)";
+        finalBoss = ifritCedro;
+    } else {
+        cout << R"(
+🌄 El Mohán del Ávila
+A Venezuelan mountain spirit with golden eyes and smoke-like hair.
+)";
+        finalBoss = mohanAvila;
+    }
+
+    bool success = combat(p, finalBoss);
+
+    if (!success) exit(0);
+
+    cout << "\n✨ The final guardian yields to your ancestry.\n";
+}
+
+// =============================
+// ROOM EVENTS
+// =============================
+void roomEncounter(Player &p) {
+    showDivider();
+
+    int event = rand() % 4;
+
+    if (event == 0) {
+        cout << "\nYou found a magical Venezuelan–Lebanese item!\n";
+
+        Item loot;
+        int choice = rand() % 3;
+        if (choice == 0) loot = arepaLabneh;
+        if (choice == 1) loot = papelonRose;
+        if (choice == 2) loot = beirutCoffee;
+
+        cout << "Item obtained: " << loot.name << "\n";
+        p.inventory.push_back(loot);
+    }
+    else if (event == 1) {
+        cout << "\nAn enemy emerges from swirling mist...\n";
+        Enemy foe = (rand() % 2 == 0) ? djinnAvila : silbonCedro;
+
+        if (!combat(p, foe)) exit(0);
+    }
+    else if (event == 2) {
+        cout << "\nA blessing of ancient magic restores you.\n";
+        p.health += 5;
+        cout << "❤️ +5 health\n";
+    }
+    else if (event == 3) {
+        riddleRoom(p);
+    }
+}
+
+// =============================
+// MAIN GAME LOOP
+// =============================
+void startGame() {
+    Player player;
+
+    showStats(player);
+    chooseStoryPath();
+
+    if (storyPath == "cedar") {
+        player.attack += 1;
+        player.health += 4;
+    } else {
+        player.attack += 2;
+        player.health += 2;
+    }
+
+    for (int i = 1; i <= 5; i++) {
+        cout << "\n🌒 Room " << i << " of the Labyrinth...\n";
+        roomEncounter(player);
+    }
+
+    finalBossFight(player);
+
+    if (storyPath == "cedar") {
+        cout << "\n🌲 THE CEDAR LEGACY PREVAILS 🌲\n";
+    } else {
+        cout << "\n🔥 THE CARIBBEAN FLAME RISES 🔥\n";
+    }
+}
+
+// =============================
+// MAIN MENU / TITLE SCREEN
+// =============================
+void titleScreen() {
+    cout << R"(
+============================================================
+        THE LABYRINTH OF TWO HOMELANDS
+      A Lebanese–Venezuelan Ancestral Adventure
+============================================================
+)";
+}
+
+void mainMenu() {
+    int choice;
+
+    while (true) {
+        cout << R"(
+1) Start Game
+2) Lore
+3) Quit
+)";
+        cin >> choice;
+
+        if (choice == 1) return;
+
+        else if (choice == 2) {
+            cout << R"(
+Your ancestors carried cedar beads from Lebanon
+across the ocean to Venezuela. Their stories became
+woven into Caribbean warmth and mountain magic.
+
+You are the bridge between these worlds.
+)";
+        }
+
+        else if (choice == 3) exit(0);
+
+        else cout << "Invalid.\n";
+    }
+}
+
+// =============================
+// MAIN FUNCTION
+// =============================
+int main() {
+    srand(time(NULL));
+
+    titleScreen();
+    mainMenu();
+    startGame();
+
+    return 0;
+}
